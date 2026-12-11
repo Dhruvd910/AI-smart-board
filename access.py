@@ -91,9 +91,11 @@ def log(request, kind, detail=""):
 
 
 # Calls that cost money at the AI provider: counted per person per day, with a ceiling.
-AI_PATHS = {"/api/turn", "/api/board/read", "/api/diagram", "/api/study", "/api/neaten", "/api/check", "/api/visual"}
-DAILY_AI = int(os.getenv("WB_DAILY_AI", "500"))
-DAILY_AI_TEACHER = int(os.getenv("WB_DAILY_AI_TEACHER", "1500"))
+AI_PATHS = {"/api/sci/simulate", "/api/turn", "/api/board/read", "/api/diagram", "/api/study", "/api/neaten", "/api/check", "/api/visual",
+            "/api/sci/circuit", "/api/sci/math"}
+# 0 = no limit (the default while testing); still counted, for the admin page.
+DAILY_AI = int(os.getenv("WB_DAILY_AI", "0"))
+DAILY_AI_TEACHER = int(os.getenv("WB_DAILY_AI_TEACHER", "0"))
 
 
 def today():
@@ -107,7 +109,7 @@ def spend(user):
     limit = DAILY_AI_TEACHER if user["teacher"] else DAILY_AI
     with _lock:
         row = db().execute("SELECT n FROM usage WHERE email = ? AND day = ?", (user["email"], today())).fetchone()
-        if row and row[0] >= limit:
+        if limit > 0 and row and row[0] >= limit:
             return False
         db().execute("INSERT INTO usage (email, day, n) VALUES (?, ?, 1) ON CONFLICT(email, day) DO UPDATE SET n = n + 1",
                      (user["email"], today()))

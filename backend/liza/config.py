@@ -975,7 +975,7 @@ BOARD_READ_PAUSE_S = float(os.getenv("BOARD_READ_PAUSE_S", "1.0"))
 # The model that does that reading. It has to SEE, so it is the one she answers
 # with only when that one is set; a text-only default would read nothing.
 BOARD_READ_MODEL = (os.getenv("BOARD_READ_MODEL", "")
-                    or os.getenv("LLM_MODEL", "") or "google/gemini-2.5-flash")
+                    or os.getenv("LLM_MODEL", "") or "google/gemini-3.1-flash-lite")
 # Which of OpenRouter's hosts for the model to try first. Left to itself
 # OpenRouter sent gemini-2.5-flash to Google Vertex, and that was the lag of
 # 2026-10-14: a board reading timed out, a reply ran past its 25s and came back

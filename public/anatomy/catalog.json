@@ -1,0 +1,162 @@
+[
+ {
+  "id": "heart",
+  "name": "heart",
+  "aliases": [
+   "cardiac"
+  ],
+  "file": "anatomy/heart.glb",
+  "parts": 40,
+  "bytes": 1368520
+ },
+ {
+  "id": "brain",
+  "name": "brain",
+  "aliases": [
+   "cerebrum",
+   "cerebellum"
+  ],
+  "file": "anatomy/brain.glb",
+  "parts": 53,
+  "bytes": 4118244
+ },
+ {
+  "id": "lungs",
+  "name": "lungs",
+  "aliases": [
+   "lung",
+   "respiratory system",
+   "trachea",
+   "bronchi"
+  ],
+  "file": "anatomy/lungs.glb",
+  "parts": 78,
+  "bytes": 1748436
+ },
+ {
+  "id": "liver",
+  "name": "liver",
+  "aliases": [
+   "hepatic"
+  ],
+  "file": "anatomy/liver.glb",
+  "parts": 49,
+  "bytes": 2505776
+ },
+ {
+  "id": "stomach",
+  "name": "stomach",
+  "aliases": [
+   "gastric"
+  ],
+  "file": "anatomy/stomach.glb",
+  "parts": 1,
+  "bytes": 22824
+ },
+ {
+  "id": "kidneys",
+  "name": "kidneys",
+  "aliases": [
+   "kidney",
+   "renal"
+  ],
+  "file": "anatomy/kidneys.glb",
+  "parts": 2,
+  "bytes": 65388
+ },
+ {
+  "id": "pancreas",
+  "name": "pancreas",
+  "aliases": [],
+  "file": "anatomy/pancreas.glb",
+  "parts": 4,
+  "bytes": 259716
+ },
+ {
+  "id": "intestines",
+  "name": "intestines",
+  "aliases": [
+   "intestine",
+   "small intestine",
+   "large intestine",
+   "colon",
+   "gut",
+   "bowel"
+  ],
+  "file": "anatomy/intestines.glb",
+  "parts": 15,
+  "bytes": 1183692
+ },
+ {
+  "id": "digestive",
+  "name": "digestive system",
+  "aliases": [
+   "alimentary canal",
+   "digestive tract"
+  ],
+  "file": "anatomy/digestive.glb",
+  "parts": 70,
+  "bytes": 3979224
+ },
+ {
+  "id": "bladder",
+  "name": "urinary bladder",
+  "aliases": [
+   "bladder"
+  ],
+  "file": "anatomy/bladder.glb",
+  "parts": 1,
+  "bytes": 3896
+ },
+ {
+  "id": "eye",
+  "name": "eye",
+  "aliases": [
+   "eyeball",
+   "eyes"
+  ],
+  "file": "anatomy/eye.glb",
+  "parts": 21,
+  "bytes": 1621472
+ },
+ {
+  "id": "skull",
+  "name": "skull",
+  "aliases": [
+   "cranium"
+  ],
+  "file": "anatomy/skull.glb",
+  "parts": 40,
+  "bytes": 4296252
+ },
+ {
+  "id": "spinal_cord",
+  "name": "spinal cord",
+  "aliases": [],
+  "file": "anatomy/spinal_cord.glb",
+  "parts": 1,
+  "bytes": 10500
+ },
+ {
+  "id": "femur",
+  "name": "femur",
+  "aliases": [
+   "thigh bone"
+  ],
+  "file": "anatomy/femur.glb",
+  "parts": 1,
+  "bytes": 38508
+ },
+ {
+  "id": "skeleton",
+  "name": "skeleton",
+  "aliases": [
+   "skeletal system",
+   "bones",
+   "human skeleton"
+  ],
+  "file": "anatomy/skeleton.glb",
+  "parts": 135,
+  "bytes": 9324172
+ }
+]

@@ -43,9 +43,19 @@ gives whoever opens it their own copy. There is no live drawing together on one 
   their boards show as live pictures on the teacher's screen; the teacher sends a question to every
   student and can show their own board to the class. Polling every 4 s, no sockets.
 - **Share** opens Copy link, Google Classroom, Microsoft Teams and WhatsApp.
-- **Running it as a service:** a daily AI limit per person (`WB_DAILY_AI`, `WB_DAILY_AI_TEACHER`;
-  admins have none; today's count on the admin page), a daily database copy kept 14 days
+- **Running it as a service:** a daily AI limit per person, off by default (set `WB_DAILY_AI`,
+  `WB_DAILY_AI_TEACHER` in `.env` to turn it on; admins have none; today's count is always on the admin page), a daily database copy kept 14 days
   (`backups.py`, in `data/backups/`), a privacy page, and **Delete my account** in the profile menu.
+- **Real science, open sources only** (`realsci.py`, `public/sci.js`): the reader also spots drawn
+  chemical structures (as SMILES), proteins, organs, circuits and higher maths, and the dock offers:
+  **Real 3D structure** (PubChem, or RDKit from a drawing; 3Dmol.js, BSD), **Protein in 3D** (RCSB PDB,
+  CC0; 40 curated textbook entries, then PDB search), **Anatomy in 3D** (15 organs from BodyParts3D,
+  CC BY 4.0, built by `tools/build_anatomy.py` into `public/anatomy/`; tap a part to name it),
+  **Run the circuit** (the AI lists parts, the server lays out a closed CircuitJS circuit, GPL-2.0,
+  run from falstad.com), **Work it out exactly** (SymPy in a time-limited process; only maths parsed;
+  answers checked by substitution where possible). Every view shows its source and licence.
+- **AI model:** `LLM_MODEL=google/gemini-3.1-flash-lite` (Dec 2026: OpenRouter retired gemini-2.5-flash;
+  the 3.5/3.6 flashes refuse the "thinking off" the board uses for speed).
 - **Installable** (`manifest.webmanifest`, `sw.js`): add it to the home screen; it opens and draws
   without internet (Liza needs it).
 - **Her buttons under the writing:** Solve it, Plot it, Balance it, See the reaction,

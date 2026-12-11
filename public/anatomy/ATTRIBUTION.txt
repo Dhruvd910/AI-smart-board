@@ -1,0 +1,2 @@
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/ -- converted to glTF by tools/build_anatomy.py

@@ -49,6 +49,8 @@ if os.getenv("WB_BACKUPS", "1") == "1":
     backups.start()
 app.include_router(boards.router)
 app.include_router(classroom.router)
+import realsci  # noqa: E402
+app.include_router(realsci.router)
 CLASSES = {str(n) for n in range(1, 13)} | {"college", "higher"}
 
 
@@ -87,6 +89,13 @@ def board_read(body: ReadIn, request: Request):
 
 
 def read_board(body):
+    found = _read_board(body)
+    if found.get("read"):  # real structures, organs, circuits and exact maths first (realsci.py)
+        found["suggest"] = (realsci.offers(found) + (found.get("suggest") or []))[:5]
+    return found
+
+
+def _read_board(body):
     try:
         image = picture(body.image)
         if image is None:

@@ -619,7 +619,7 @@ def turn_sketch(ui):
 
 # ------------------------------------------------------------------ reading it
 READ_PROMPT = """You are reading a student's whiteboard: what they wrote or drew on a touch screen with a finger. Do NOT answer or solve anything. Reply with one line of JSON and nothing else:
-{"read": "...", "plot": [], "curve": "", "solve": "", "solid": "", "shape": "", "reaction": "", "molecule": "", "simulation": ""}
+{"read": "...", "plot": [], "curve": "", "solve": "", "solid": "", "shape": "", "reaction": "", "molecule": "", "smiles": "", "protein": "", "organ": "", "circuit": "", "math": "", "simulation": ""}
 
 read -- exactly what is on it, in one short line:
 - Maths: as written, in plain text with Unicode symbols: 2x + 3 = 7, x² − 5x + 6 = 0, ¾ + ½ = ?, √16, ∫ x² dx, sin 30°
@@ -636,13 +636,19 @@ The other fields say what could be shown or worked out. Leave each one empty unl
 - solid: a 3D solid drawn or named, then any measurements on it: "Cube; side = 4 cm", "Cylinder; radius = 3 cm; height = 7 cm", "Octagonal prism"
 - shape: a flat figure drawn or named, then any measurements on it: "Right triangle; AB = 3 cm; BC = 4 cm", "Circle; radius = 5 cm", "Hexagon". Several figures drawn together are named together: "Two triangles sharing a side", "Square with both diagonals", "House: a square with a triangle on top"
 - reaction: a chemical equation, in plain text: "H2 + O2 -> H2O"
-- molecule: one compound named or drawn: "H2SO4", "methane"
+- molecule: one compound named or drawn: "H2SO4", "methane", "aspirin"
+- smiles: only when a chemical STRUCTURE is drawn (bonds, rings, skeletal formula): its SMILES: "c1ccccc1", "CC(=O)O"
+- protein: a protein, enzyme, hormone, antibody, virus part or nucleic acid named or drawn, then its PDB id if you are certain: "haemoglobin; 4HHB", "insulin", "DNA double helix"
+- organ: a human body part named or drawn: "heart", "brain", "kidney", "lungs", "liver", "skull", "femur", "eye"
+- circuit: an electric circuit drawn or described, its parts and how they connect: "9 V battery, 100 Ω resistor and LED in series", "12 V supply with two 6 Ω lamps in parallel"
+- math: higher maths to work out exactly, in plain text: "integrate x^2*sin(x) dx", "d/dx e^x*cos(x)", "limit sin(x)/x as x->0", "determinant [[1,2],[3,4]]", "solve y'' + y = 0"
 - simulation: only one of these, when the page shows it: projectile motion, free fall, pendulum, spring, collision, circular motion, orbit, circuit, reflection, refraction, interference, diffraction, standing wave, magnetic field around a wire, electric field, inclined plane, conservation of energy, convex lens, concave lens, concave mirror, convex mirror, doppler effect, electromagnetic induction, ac generator, states of matter, buoyancy, radioactive decay
 
 If nothing on it can be read yet: {"read": "?"}"""
 
 # What read() hands back, every field always there.
 EMPTY_READING = {"read": "", "plot": [], "curve": "", "solve": "", "solid": "", "shape": "",
+                 "smiles": "", "protein": "", "organ": "", "circuit": "", "math": "",
                  "reaction": "", "molecule": "", "simulation": ""}
 
 _client = None

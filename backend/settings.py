@@ -54,7 +54,7 @@ def _float(name, default):
 
 # ----- the reply model (OpenRouter), as on the device -----
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "google/gemini-2.5-flash")
+LLM_MODEL = os.getenv("LLM_MODEL", "google/gemini-3.1-flash-lite")
 LLM_TEMPERATURE = _float("LLM_TEMPERATURE", 0.4)
 LLM_MAX_TOKENS = _int("LLM_MAX_TOKENS", 900)
 # google-ai-studio answers gemini-2.5-flash in about half the time Vertex does;

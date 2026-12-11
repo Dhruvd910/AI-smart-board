@@ -115,7 +115,8 @@ function forgetBoard() {
 
 function changed() {
   const items = visibleItems();
-  const sig = (window.Board ? Board.key : 0) + "|" + board.version + "|" + board.items.length + "|" + items.map((it) => board.items.indexOf(it)).join(",");
+  const picked = !!(window.Board && Board.selection.length);
+  const sig = picked + "|" + (window.Board ? Board.key : 0) + "|" + board.version + "|" + board.items.length + "|" + items.map((it) => board.items.indexOf(it)).join(",");
   if (sig === lastSig) return placeAll();     // the board only moved: things follow the writing
   lastSig = sig;
   clearTimeout(readTimer);
@@ -123,7 +124,8 @@ function changed() {
   measureShown = false;
   placeAll();
   if (!board.items.length) forgetBoard(); // cleared, or another page: her buttons and cards were about what was there
-  if (!items.length) return setChip(null);
+  // She reads, and shows her buttons, only for what the user picked: plain writing stays uncovered.
+  if (!items.length || !picked) return setChip(null);
   readTimer = setTimeout(() => readNow(sig), READ_PAUSE_MS);
 }
 
@@ -199,7 +201,8 @@ function actionsFor(found) {
   const topic = found.read;
   const maths = !!(found.solve || (found.plot || []).length || found.curve || found.reaction);
   const has = (kind) => (found.suggest || []).some((o) => o.kind === kind);
-  const list = [act("i-book", "Explain", () => turn({ boardAsk: "ask" }))];
+  const list = [act("i-book", "Explain", () => turn({ boardAsk: "ask" })),
+    act("i-spark", "Simulate", () => runOffer({ kind: "simulate", payload: topic }))];
   if (!maths && !has("picture")) list.push(act("i-image", "Picture", () => runOffer({ kind: "picture", payload: topic })));
   if (!maths) list.push(act("i-flow", "Diagram", () => runOffer({ kind: "picture", payload: `a clear labelled textbook diagram of ${topic}` })));
   if (found.solve || (found.plot || []).length) list.push(act("i-check", "Check my work", checkWork));
@@ -251,6 +254,7 @@ function openExplorer(modelId, focus = null) {
 
 async function runOffer(offer) {
   if (offer.kind === "holo") return openExplorer(offer.payload);
+  if (window.Sci && Sci.kinds.has(offer.kind)) return Sci.open(offer); // real structures, organs, circuits, exact maths (sci.js)
   try {
     const done = await api.send("POST", "/api/visual", { kind: offer.kind, payload: offer.payload, language: lang, lab: true });
     if (done.visual) showVisual({ ...done.visual, settings: offer.settings });

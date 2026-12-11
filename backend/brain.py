@@ -235,13 +235,13 @@ def _start_stream(messages, board=False):
         raise
 
 
-def complete(messages, max_tokens=300):
-    """One short unstreamed answer (the 3D Explorer's Ask Liza)."""
+def complete(messages, max_tokens=300, model=None):
+    """One short unstreamed answer (the 3D Explorer's Ask Liza). model: another one just for this call."""
     extra = {"reasoning": {"enabled": False}}
     if settings.LLM_PROVIDER_ORDER:
         extra["provider"] = {"order": settings.LLM_PROVIDER_ORDER, "allow_fallbacks": True}
     response = _client.with_options(max_retries=1).chat.completions.create(
-        model=settings.LLM_MODEL, messages=messages, max_tokens=max_tokens,
+        model=model or settings.LLM_MODEL, messages=messages, max_tokens=max_tokens,
         temperature=settings.LLM_TEMPERATURE, extra_body=extra)
     return response.choices[0].message.content or ""
 

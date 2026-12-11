@@ -33,12 +33,16 @@ async function freshBoard(read, reply = {}) {
   await server.script({ read, reply });
   if (await js("board.items.length")) await tapButton("#clear");
   await waitFor("document.getElementById('chip').hidden", "the chip to go");
+  await tapButton('#rail [data-tool="pen"]');
 }
+// She reads, and shows her buttons, only once something is picked: Ctrl+A picks it all.
+const pickAll = () => js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true })); 1");
 async function scribble() {
   await fingerLine(250, 260, 330, 330);
   await fingerLine(360, 300, 460, 300);
   await fingerLine(500, 250, 560, 340);
-  await sleep(700); // past app.js's 400 ms save, so a reading of the half-drawn page is already dropped
+  await sleep(700); // past app.js's 400 ms save
+  await pickAll();
 }
 
 try {
@@ -56,6 +60,8 @@ try {
   await fingerLine(560, 200, 780, 520, 16);
   await fingerLine(780, 520, 350, 520, 16);
   await sleep(700);
+  assert.equal(await js("document.getElementById('chip').hidden && document.getElementById('suggest').hidden"), true, "nothing covers plain writing");
+  await pickAll();
   await waitFor("document.getElementById('chip').textContent === 'I read: a triangle' && !!Liza.state().reading", "the reading");
   console.log("  buttons", await pills());
   await tapPill("Measure it");
@@ -175,10 +181,16 @@ try {
   console.log("select some drawings: she reads only those");
   await freshBoard({ read: "a parabola on axes", curve: "y = x²" }, { sentences: ["That is a parabola."] });
   await js(`window.__reads = []; const f0 = window.fetch; window.fetch = (u, o) => { if (String(u).includes("/api/board/read")) __reads.push(JSON.parse(o.body).strokes.length); return f0(u, o); }; 1`);
-  await scribble();
+  await fingerLine(250, 260, 330, 330);
+  await fingerLine(360, 300, 460, 300);
+  await fingerLine(500, 250, 560, 340);
   await fingerLine(850, 250, 1000, 330);
-  await waitFor("__reads.at(-1) === 4", "a reading of the whole page");
+  await sleep(1500);
+  assert.equal(await js("__reads.length"), 0, "no reading while nothing is picked");
+  await pickAll();
+  await waitFor("__reads.at(-1) === 4", "a reading of everything once it is all picked");
   await tapButton('#rail [data-tool="select"]');
+  await touch("touchStart", [[700, 600]]); await touch("touchEnd", []);
   await fingerLine(225, 246, 590, 365); // a box round the scribble, not the line on the right
   assert.equal(await js("Board.selection.length"), 3, "the box picks the three strokes it touches");
   assert.equal(await js("document.getElementById('selbar').hidden"), false, "the selection bar is up");
@@ -194,17 +206,18 @@ try {
   assert.equal(await js("Board.selection.length"), 2, "right-click on a picked drawing drops just it");
   await rightClick(700, 600); // blank space
   assert.equal(await js("Board.selection.length"), 0, "right-click on blank space drops them all");
-  await waitFor("__reads.at(-1) === 4", "the whole page again once nothing is picked");
+  await waitFor("document.getElementById('chip').hidden && document.getElementById('suggest').hidden", "her chip and buttons to go once nothing is picked");
   await fingerLine(225, 246, 590, 365);
   assert.equal(await js("Board.selection.length"), 3);
   await touch("touchStart", [[700, 600]]);
   await touch("touchEnd", []);
   assert.equal(await js("Board.selection.length"), 0, "a tap on blank space drops them all");
+  await pickAll();
 
   console.log("the action dock, neat writing, questions, the back button");
   await waitFor("document.querySelectorAll('#suggest .act').length", "the action dock");
   assert.deepEqual(await js("[...document.querySelectorAll('#suggest .act span')].map(s => s.textContent)"),
-    ["Explain", "Questions", "Summarise", "Neaten writing"], "a graph: no picture or diagram, the rest for any topic");
+    ["Explain", "Simulate", "Questions", "Summarise", "Neaten writing"], "a graph: no picture or diagram, the rest for any topic");
   await js(`window.__f1 = window.fetch; window.fetch = (u, o) => {
     const j = (d) => Promise.resolve(new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json" } }));
     if (String(u).includes("/api/check")) { window.__checkBody = JSON.parse(o.body); return j({ problem: "2x + 3 = 7", verdict: "mistake", hint: "What is 7 − 3?", praise: "Good start",
@@ -220,6 +233,9 @@ try {
   assert.equal(await js("board.items.filter(it => it.tool === 'pen').length"), 0, "the handwriting went");
   await tapButton("#undo");
   assert.equal(await js("board.items.length"), before, "undo brings the handwriting back");
+  assert.equal(await js("document.getElementById('suggest').hidden"), true, "neat writing let go of the picked strokes");
+  await pickAll();
+  await waitFor("document.querySelectorAll('#suggest .act').length", "the action dock again");
   await js("[...document.querySelectorAll('#suggest .act')].find(b => b.textContent === 'Questions').click(); 1");
   await waitFor("document.querySelectorAll('.msg.study ol li').length === 2", "the questions card");
   assert.equal(await js("window.__studyLevel"), "college", "asked at the chosen level");

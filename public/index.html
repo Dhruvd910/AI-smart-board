@@ -232,6 +232,17 @@
   <div id="cr-grid"></div>
 </div>
 
+<!-- Real science (sci.js): molecules, proteins, organs, circuits, exact maths -->
+<div id="sci" hidden>
+  <div class="sci-head">
+    <div class="sci-names"><b id="sci-title"></b><small id="sci-sub"></small></div>
+    <div id="sci-tools"></div>
+    <button id="sci-close" class="mini">Close</button>
+  </div>
+  <div id="sci-body"></div>
+  <div class="sci-foot"><span id="sci-note" hidden></span><small id="sci-source"></small></div>
+</div>
+
 <!-- One board, big (a student's, or the teacher's) -->
 <div id="bigview" hidden><div class="bv-head"><b id="bv-title"></b><button id="bv-close" class="mini">Close</button></div><img id="bv-img" alt=""></div>
 
@@ -397,6 +408,7 @@
 </script>
 <script type="module" src="liza.js"></script>
 <script type="module" src="classroom.js"></script>
+<script type="module" src="sci.js"></script>
 <script>
   // Installable, and opens offline (sw.js). Not from file://, where there is no service worker.
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

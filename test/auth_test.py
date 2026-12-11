@@ -195,7 +195,8 @@ assert codes == [200, 200, 429], codes
 assert {p["email"]: p for p in boss.get("/api/admin/users").json()}["eve@example.com"]["ai_today"] == 2
 assert eve.get("/api/boards").status_code == 200, "only AI calls count"
 assert boss.post("/api/board/read", json={"strokes": STROKES}).status_code == 200
-server.access.DAILY_AI = 500
+server.access.DAILY_AI = 0
+assert eve.post("/api/board/read", json={"strokes": STROKES}).status_code == 200, "0 means no limit"
 
 # Delete my account: everything about them goes, and they are signed out.
 eve.post("/api/boards", json={"title": "Eve's"})
@@ -211,6 +212,55 @@ import backups, sqlite3  # noqa: E402,E401
 os.remove(backups.backup_now())  # the one taken when the server started, before any users
 path = backups.backup_now()
 assert sqlite3.connect(path).execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 3
+
+# Real science (realsci.py): buttons for what was read, circuits that always close, safe exact maths.
+import realsci  # noqa: E402
+offers = realsci.offers({"read": "x", "smiles": "c1ccccc1", "molecule": "benzene", "protein": "haemoglobin; 4HHB",
+                         "organ": "the human heart", "circuit": "9 V battery and a lamp", "math": "integrate x^2 dx"})
+assert [o["kind"] for o in offers] == ["molecule3d", "protein", "anatomy", "circuit", "exact"], offers
+assert offers[0]["payload"] == "smiles:c1ccccc1" and offers[2]["payload"] == "heart"
+assert realsci.find_organ("thigh bone") and realsci.find_organ("thigh bone")["id"] == "femur"
+assert realsci.find_organ("left kidney")["id"] == "kidneys" and realsci.find_organ("spleen") is None
+assert realsci.offers({"read": "x", "organ": "spleen"}) == [], "no model, no button"
+assert "M  END" in realsci.rdkit_3d("CC(=O)O") and realsci.rdkit_3d("not a molecule") is None
+c = realsci.clean_circuit({"source": {"volts": 12}, "items": [{"part": "switch"}, {"part": "flux capacitor"},
+    {"parallel": [[{"part": "lamp", "value": 6}], [{"part": "resistor", "value": -5}, {"part": "led"}], []]}]})
+assert [i.get("part") or "parallel" for i in c["items"]] == ["switch", "parallel"] and c["items"][1]["parallel"][1][0]["value"] is None
+text = realsci.circuit_text(c)
+assert text.startswith("$ 1 ") and text.rstrip().splitlines()[-1].startswith("v ")
+from collections import Counter  # noqa: E402
+ends = Counter()
+for line in text.splitlines()[1:]:
+    t = line.split()
+    ends[(t[1], t[2])] += 1
+    ends[(t[3], t[4])] += 1
+assert all(n >= 2 for n in ends.values()), "every lead connects to something: the circuit is closed"
+assert realsci.safe_expr("x**2*sin(x)") and realsci.safe_expr("Matrix([[1,2],[3,4]])")
+for bad in ["__import__('os').system('ls')", "open('x')", "eval(x)", "x" * 400, "exec(y)"]:
+    assert not realsci.safe_expr(bad), bad
+replies = iter(['{"task": "integrate", "expr": "__import__(\'os\')"}', '{"task": "integrate", "expr": "x**2*sin(x)", "var": "x"}'])
+m = bob.post("/api/sci/math", json={"text": "integrate x^2 sin x dx"}).json()
+assert m["text"] == "-x**2*cos(x) + 2*x*sin(x) + 2*cos(x)" and m["checked"] is True, m
+replies = iter(['{"source": {"type": "dc", "volts": 9}, "items": [{"part": "resistor", "value": 100}, {"part": "led"}]}'])
+ck = bob.post("/api/sci/circuit", json={"text": "9 V, 100 ohm resistor and an LED"}).json()
+assert "r " in ck["circuit"] and "162 " in ck["circuit"] and "GPL" in ck["source"]
+an = bob.get("/api/sci/anatomy?q=heart").json()
+assert an["file"] == "anatomy/heart.glb" and "CC Attribution 4.0" in an["source"]
+assert bob.get("/api/sci/anatomy?q=spleen").status_code == 404
+# A topic, not a drawn circuit, still gets the circuit; any topic gets a live simulation, made once then kept.
+assert [o["kind"] for o in server.realsci.offers({"read": "electric circuit"})] == ["circuit"]
+assert server.realsci.offers({"read": "arithmetic series"}) == []
+made = []
+page = ('```html\n<!DOCTYPE html><html><head><title>t</title><script src="https://cdn.example/x.js"></script></head>'
+        '<body><canvas></canvas><script>' + "let t = 0;" * 60 + '</script></body></html>\n```')
+server.boards.brain.complete = lambda messages, max_tokens=300, model=None: made.append(model) or page
+sim = bob.post("/api/sci/simulate", json={"topic": "Electric circuit", "cls": "10"}).json()
+assert sim["cached"] is False and "Content-Security-Policy" in sim["html"] and "cdn.example" not in sim["html"], sim
+assert made == [server.realsci.SIM_MODEL]
+again = bob.post("/api/sci/simulate", json={"topic": "electric  circuit", "cls": "10"}).json()
+assert again["cached"] is True and len(made) == 1, "the same topic and level comes from the store"
+server.boards.brain.complete = lambda messages, max_tokens=300, model=None: "Sorry, no."
+assert bob.post("/api/sci/simulate", json={"topic": "osmosis", "cls": "10"}).status_code == 502
 
 # Sign out ends the session.
 assert boss.post("/api/auth/logout").status_code == 200
